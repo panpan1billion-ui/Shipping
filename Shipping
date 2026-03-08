@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shipping Game Prototype</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #87ceeb; }
+    #gameArea {
+      width: 600px; height: 400px; margin: auto; background: #1e90ff; position: relative;
+      overflow: hidden; border: 2px solid #000; border-radius: 8px;
+    }
+    .ship {
+      width: 50px; height: 50px; background-color: red;
+      position: absolute; top: 175px; left: 275px;
+      border-radius: 5px;
+    }
+    .obstacle {
+      width: 60px; height: 60px; background-color: gray;
+      position: absolute; top: 50px; left: 200px;
+      border-radius: 50%;
+      animation: stormMove 3s infinite alternate;
+    }
+    @keyframes stormMove {
+      0% { top: 50px; left: 200px; }
+      100% { top: 250px; left: 350px; }
+    }
+    #controls { margin: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>Shipping Game Prototype</h2>
+<p>Coins: <span id="coins">100</span></p>
+
+<div id="gameArea">
+  <div class="ship" id="playerShip"></div>
+  <div class="obstacle"></div>
+</div>
+
+<div id="controls">
+  <button onclick="setView('captain')">Captain View</button>
+  <button onclick="setView('satellite')">Satellite View</button>
+</div>
+
+<div>
+  Ship Name: <input type="text" id="shipName" placeholder="Your Ship Name">
+  <input type="color" id="shipColor" value="#ff0000">
+  <button onclick="customizeShip()">Set</button>
+</div>
+
+<script>
+let coins = 100;
+let currentView = 'captain';
+let player = document.getElementById('playerShip');
+let posX = 275, posY = 175;
+const step = 10;
+
+document.addEventListener('keydown', (e)=>{
+  switch(e.key){
+    case 'ArrowUp': posY -= step; break;
+    case 'ArrowDown': posY += step; break;
+    case 'ArrowLeft': posX -= step; break;
+    case 'ArrowRight': posX += step; break;
+  }
+  // Boundaries
+  posX = Math.max(0, Math.min(550, posX));
+  posY = Math.max(0, Math.min(350, posY));
+  player.style.left = posX + "px";
+  player.style.top = posY + "px";
+
+  checkCollision();
+});
+
+function setView(view){
+  currentView = view;
+  document.getElementById('gameArea').style.background = view==='captain' ? '#1e90ff' : '#add8e6';
+}
+
+function customizeShip(){
+  const name = document.getElementById('shipName').value;
+  const color = document.getElementById('shipColor').value;
+  player.style.backgroundColor = color;
+  if(name) alert("Ship named: " + name);
+}
+
+function checkCollision(){
+  const obstacle = document.querySelector('.obstacle');
+  const obsRect = obstacle.getBoundingClientRect();
+  const playerRect = player.getBoundingClientRect();
+  if(!(playerRect.right < obsRect.left || playerRect.left > obsRect.right ||
+       playerRect.bottom < obsRect.top || playerRect.top > obsRect.bottom)){
+    alert("Hit a storm! Lose 10 coins");
+    coins = Math.max(0, coins - 10);
+    document.getElementById('coins').innerText = coins;
+    // Reset ship position
+    posX = 275; posY = 175;
+    player.style.left = posX + "px";
+    player.style.top = posY + "px";
+  }
+}
+</script>
+
+</body>
+</html>
